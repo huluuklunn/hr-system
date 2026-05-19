@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Нүүр хуудас{% endblock %}
+{% block content %}
+{% if user.role.value == 'HR_ADMIN' %}
+<div class="mb-6"><h1 class="text-xl font-bold text-slate-800">Сайн байна уу 👋</h1><p class="text-slate-500 text-sm">{{ today.strftime('%Y оны %m сарын %d') }} — HR Удирдлагын самбар</p></div>
+<div class="grid grid-cols-4 gap-4 mb-6">
+  <div class="card text-center"><div class="text-3xl font-bold text-teal-600">{{ total_employees }}</div><div class="text-xs text-slate-500 mt-1 uppercase tracking-wide">Нийт ажилтан</div></div>
+  <a href="/requests" class="card text-center hover:shadow-md transition {% if pending_requests > 0 %}border-amber-300 bg-amber-50{% endif %}">
+    <div class="text-3xl font-bold {% if pending_requests > 0 %}text-amber-500{% else %}text-slate-400{% endif %}">{{ pending_requests }}</div>
+    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wide">Хүлээгдэж буй хүсэлт</div>
+    {% if pending_requests > 0 %}<div class="text-xs text-amber-600 mt-1 font-medium">→ Шийдвэрлэх шаардлагатай</div>{% endif %}
+  </a>
+  <div class="card text-center"><div class="text-3xl font-bold text-blue-500">{{ total_docs }}</div><div class="text-xs text-slate-500 mt-1 uppercase tracking-wide">Нийт баримт</div></div>
+  <div class="card text-center"><div class="text-3xl font-bold text-purple-500">{{ total_users }}</div><div class="text-xs text-slate-500 mt-1 uppercase tracking-wide">Хэрэглэгч</div></div>
+</div>
+<div class="grid grid-cols-3 gap-4 mb-6">
+  <a href="/documents/salary-cert" class="card hover:shadow-md transition border-l-4 border-teal-500"><div class="text-2xl mb-1">📄</div><div class="font-semibold text-sm">Цалингийн тодорхойлолт</div></a>
+  <a href="/documents/jd" class="card hover:shadow-md transition border-l-4 border-blue-500"><div class="text-2xl mb-1">📋</div><div class="font-semibold text-sm">Ажлын тодорхойлолт</div></a>
+  <a href="/documents/letters" class="card hover:shadow-md transition border-l-4 border-purple-500"><div class="text-2xl mb-1">📝</div><div class="font-semibold text-sm">Тушаал / Бичиг</div></a>
+</div>
+<div class="grid grid-cols-2 gap-4">
+  <div class="card">
+    <div class="flex justify-between items-center mb-4"><h3 class="font-semibold text-slate-800 text-sm">📬 Ирсэн хүсэлтүүд</h3><a href="/requests" class="text-teal-600 text-xs hover:underline">Бүгдийг харах →</a></div>
+    {% for req in recent_general_reqs %}
+    <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+      <div><div class="text-sm font-medium">{{ req.employee.last_name }} — {{ req.request_type.value }}</div><div class="text-xs text-slate-500">{{ req.title[:35] }}{% if req.title|length > 35 %}...{% endif %} · {{ req.created_at.strftime('%m/%d') }}</div></div>
+      {% if req.status.value == 'Хүлээгдэж байна' %}<span class="badge-pending">Хүлээгдэж байна</span>{% elif req.status.value == 'Зөвшөөрсөн' %}<span class="badge-approved">Зөвшөөрсөн</span>{% elif req.status.value == 'Хянагдаж байна' %}<span class="badge-progress">Хянагдаж байна</span>{% else %}<span class="badge-rejected">Татгалзсан</span>{% endif %}
+    </div>
+    {% else %}<p class="text-slate-400 text-sm text-center py-4">Хүсэлт байхгүй</p>{% endfor %}
+  </div>
+  <div class="card">
+    <div class="flex justify-between items-center mb-4"><h3 class="font-semibold text-slate-800 text-sm">🤖 HR Chatbot</h3><a href="/chatbot" class="text-teal-600 text-xs hover:underline">Нээх →</a></div>
+    <div class="bg-slate-50 rounded-xl p-4 text-sm text-slate-600 space-y-2">
+      <p class="font-medium text-slate-800">Хөдөлмөрийн харилцааны асуултад хариулах AI chatbot</p>
+      <div class="text-xs text-slate-500 space-y-1">
+        <div>📄 Компанийн хөдөлмөрийн харилцаа зохицуулах журам</div>
+        <div>⚖️ МУ-ын Хөдөлмөрийн тухай хууль</div>
+      </div>
+      <a href="/chatbot" class="btn-primary text-xs block text-center mt-3">🤖 Chatbot нээх</a>
+    </div>
+  </div>
+</div>
+
+{% elif user.role.value == 'EMPLOYEE' %}
+<div class="mb-6"><h1 class="text-xl font-bold text-slate-800">Сайн байна уу, {{ employee.last_name if employee else user.employee_code }} 👋</h1><p class="text-slate-500 text-sm">{{ today.strftime('%Y оны %m сарын %d') }}</p></div>
+<div class="grid grid-cols-3 gap-4 mb-6">
+  <div class="card text-center {% if my_pending > 0 %}border-amber-300 bg-amber-50{% endif %}">
+    <div class="text-3xl font-bold {% if my_pending > 0 %}text-amber-500{% else %}text-slate-400{% endif %}">{{ my_pending }}</div>
+    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wide">Хүлээгдэж буй хүсэлт</div>
+  </div>
+  <div class="card text-center"><div class="text-3xl font-bold text-teal-600">{{ my_approved }}</div><div class="text-xs text-slate-500 mt-1 uppercase tracking-wide">Зөвшөөрсөн хүсэлт</div></div>
+  <a href="/requests/new" class="card text-center hover:shadow-md transition border-l-4 border-teal-500"><div class="text-2xl mb-1">➕</div><div class="text-sm font-semibold">Хүсэлт илгээх</div></a>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-4">
+  <a href="/chatbot" class="card hover:shadow-md transition border-l-4 border-purple-500"><div class="text-2xl mb-1">🤖</div><div class="text-sm font-semibold">HR Chatbot</div><div class="text-xs text-slate-500 mt-1">Хөдөлмөрийн харилцааны асуулт</div></a>
+  <a href="/policy" class="card hover:shadow-md transition border-l-4 border-blue-500"><div class="text-2xl mb-1">📚</div><div class="text-sm font-semibold">Журам</div><div class="text-xs text-slate-500 mt-1">Дотоод журам, дүрмүүд</div></a>
+</div>
+<div class="card">
+  <div class="flex justify-between items-center mb-3"><h3 class="font-semibold text-slate-800 text-sm">Миний сүүлийн хүсэлтүүд</h3><a href="/requests" class="text-teal-600 text-xs hover:underline">Бүгдийг харах →</a></div>
+  {% if my_requests %}
+  <table><thead><tr><th>Төрөл</th><th>Сэдэв</th><th>Огноо</th><th>Төлөв</th></tr></thead>
+  <tbody>{% for req in my_requests %}<tr>
+    <td><span class="text-xs bg-slate-100 px-2 py-0.5 rounded">{{ req.request_type.value }}</span></td>
+    <td>{{ req.title[:40] }}{% if req.title|length > 40 %}...{% endif %}</td>
+    <td class="text-slate-500 text-xs">{{ req.created_at.strftime('%Y-%m-%d') }}</td>
+    <td>{% if req.status.value == 'Хүлээгдэж байна' %}<span class="badge-pending">Хүлээгдэж байна</span>{% elif req.status.value == 'Зөвшөөрсөн' %}<span class="badge-approved">Зөвшөөрсөн</span>{% elif req.status.value == 'Хянагдаж байна' %}<span class="badge-progress">Хянагдаж байна</span>{% else %}<span class="badge-rejected">Татгалзсан</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table>
+  {% else %}<p class="text-slate-400 text-sm text-center py-4">Хүсэлт байхгүй. <a href="/requests/new" class="text-teal-600 hover:underline">Хүсэлт илгээх →</a></p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

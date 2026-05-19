@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Хүсэлт илгээх{% endblock %}
+{% block content %}
+<div class="mb-5"><a href="/requests" class="text-slate-500 text-sm hover:underline">← Буцах</a><h1 class="text-xl font-bold text-slate-800 mt-1">➕ Шинэ хүсэлт илгээх</h1></div>
+{% if error %}<div class="flash-error">⚠️ {{ error }}</div>{% endif %}
+<div class="grid grid-cols-3 gap-4">
+  <div class="col-span-2 card">
+    <form method="post" action="/requests/new">
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div class="col-span-2">
+          <label class="label">Хүсэлтийн төрөл *</label>
+          <div class="grid grid-cols-2 gap-2 mt-1">
+            {% for rt in request_types %}
+            <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:border-teal-400 hover:bg-teal-50 transition has-[:checked]:border-teal-500 has-[:checked]:bg-teal-50">
+              <input type="radio" name="request_type" value="{{ rt.value }}" class="text-teal-500" required/>
+              <span class="text-sm font-medium">
+                {% if rt.value == 'Ээлжийн амралт' %}📅{% elif rt.value == 'Цалингийн тодорхойлолт' %}📄{% elif rt.value == 'Ажлын байрны тодорхойлолт' %}📋{% elif rt.value == 'Томилолт' %}✈️{% elif rt.value == 'Өвчний чөлөо' %}🏥{% elif rt.value == 'Цалингүй чөлөо' %}📆{% else %}📝{% endif %}
+                {{ rt.value }}
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="col-span-2">
+          <label class="label">Хүсэлтийн гарчиг *</label>
+          <input name="title" placeholder="Жишээ: 2025 оны 6-р сарын ЭА хүсэлт" class="input-field" required/>
+        </div>
+        <div>
+          <label class="label">Эхлэх огноо</label>
+          <input type="date" name="start_date" class="input-field" id="start-date" onchange="calcDays()"/>
+        </div>
+        <div>
+          <label class="label">Дуусах огноо</label>
+          <input type="date" name="end_date" class="input-field" id="end-date" onchange="calcDays()"/>
+          <div id="days-info" class="text-xs text-teal-600 mt-1 hidden">Нийт: <span id="days-count">0</span> өдөр</div>
+        </div>
+        <div class="col-span-2">
+          <label class="label">Дэлгэрэнгүй тайлбар</label>
+          <textarea name="description" rows="4" class="input-field" placeholder="Хүсэлтийн дэлгэрэнгүй тайлбар, шалтгааныг энд бичнэ..."></textarea>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary">📤 Хүсэлт илгээх</button>
+    </form>
+  </div>
+  <div class="space-y-4">
+    <div class="card bg-blue-50 border-blue-200">
+      <h3 class="font-semibold text-blue-800 text-sm mb-2">ℹ️ Хүсэлтийн тухай</h3>
+      <ul class="text-xs text-blue-700 space-y-1.5">
+        <li>• Хүсэлт илгээсний дараа HR хянана</li>
+        <li>• Шийдвэрлэгдсэн тохиолдолд мэдэгдэл ирнэ</li>
+        <li>• Яаралтай хүсэлтэд HR-д шууд хандана уу</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="font-semibold text-slate-700 text-sm mb-3 uppercase">Хүсэлтийн төрлүүд</h3>
+      <div class="space-y-2 text-xs text-slate-600">
+        <div class="flex items-start gap-2"><span>📅</span><div><strong>Ээлжийн амралт</strong> — Жилийн амралтын хүсэлт</div></div>
+        <div class="flex items-start gap-2"><span>📄</span><div><strong>Цалингийн тодорхойлолт</strong> — Банк, виз зэрэгт хэрэгтэй</div></div>
+        <div class="flex items-start gap-2"><span>📋</span><div><strong>Ажлын байрны тодорхойлолт</strong> — Ажлын байрны тодорхойлолт авах</div></div>
+        <div class="flex items-start gap-2"><span>✈️</span><div><strong>Томилолт</strong> — Ажлын томилолтоор явах</div></div>
+        <div class="flex items-start gap-2"><span>🏥</span><div><strong>Өвчний чөлөо</strong> — Эмчийн тодорхойлолттой</div></div>
+        <div class="flex items-start gap-2"><span>📆</span><div><strong>Цалингүй чөлөо</strong> — Хувийн шалтгаанаар</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function calcDays(){
+  const s=document.getElementById('start-date').value;
+  const e=document.getElementById('end-date').value;
+  if(s&&e){
+    const d=(new Date(e)-new Date(s))/(1000*60*60*24)+1;
+    if(d>0){document.getElementById('days-count').textContent=d;document.getElementById('days-info').classList.remove('hidden');}
+  }
+}
+</script>
+{% endblock %}

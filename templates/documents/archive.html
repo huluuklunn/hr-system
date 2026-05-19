@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Баримт бичгийн архив{% endblock %}
+{% block content %}
+<div class="mb-5"><h1 class="text-xl font-bold text-slate-800">🗂️ Баримт бичгийн архив</h1><p class="text-slate-500 text-sm">Нийт {{ docs|length }} баримт бичиг</p></div>
+<div class="card">
+  <table><thead><tr><th>Нэр</th><th>Төрөл</th><th>Ажилтан</th><th>Дугаар</th><th>Үүсгэсэн</th><th>Үйлдэл</th></tr></thead>
+  <tbody>{% for doc in docs %}<tr>
+    <td class="font-medium">{{ doc.title[:50] }}{% if doc.title|length > 50 %}...{% endif %}</td>
+    <td><span class="text-xs bg-slate-100 px-2 py-0.5 rounded">{{ doc.doc_type.value }}</span></td>
+    <td>{% if doc.employee %}{{ doc.employee.last_name }} {{ doc.employee.first_name }}{% else %}—{% endif %}</td>
+    <td class="font-mono text-xs">{{ doc.doc_number or '—' }}</td>
+    <td class="text-slate-500 text-xs">{{ doc.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td><a href="/documents/preview/{{ doc.id }}" class="text-teal-600 text-sm hover:underline mr-2">Харах</a><a href="/documents/download/{{ doc.id }}" class="text-blue-600 text-sm hover:underline">Word</a></td>
+  </tr>{% else %}<tr><td colspan="6" class="text-center text-slate-400 py-8">Баримт бичиг байхгүй</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

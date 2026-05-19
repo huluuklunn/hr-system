@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Хүсэлтүүд{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-5">
+  <div>
+    <h1 class="text-xl font-bold text-slate-800">📬 {% if user.role.value == 'HR_ADMIN' %}Бүх хүсэлтүүд{% else %}Миний хүсэлтүүд{% endif %}</h1>
+    <p class="text-slate-500 text-sm">Нийт {{ reqs|length }} хүсэлт</p>
+  </div>
+  {% if user.role.value == 'EMPLOYEE' %}
+  <a href="/requests/new" class="btn-primary">➕ Хүсэлт илгээх</a>
+  {% endif %}
+</div>
+
+{% if user.role.value == 'HR_ADMIN' %}
+<!-- HR-ийн харагдах байдал -->
+<div class="card">
+  <table>
+    <thead><tr><th>Ажилтан</th><th>Төрөл</th><th>Сэдэв</th><th>Огноо</th><th>Хугацаа</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead>
+    <tbody>
+    {% for req in reqs %}
+    <tr>
+      <td class="font-medium">{{ req.employee.last_name }} {{ req.employee.first_name }}</td>
+      <td><span class="text-xs bg-slate-100 px-2 py-0.5 rounded">{{ req.request_type.value }}</span></td>
+      <td>
+        <div class="font-medium text-sm">{{ req.title[:40] }}{% if req.title|length > 40 %}...{% endif %}</div>
+        {% if req.description %}<div class="text-xs text-slate-400">{{ req.description[:50] }}{% if req.description|length > 50 %}...{% endif %}</div>{% endif %}
+      </td>
+      <td class="text-xs text-slate-500">{{ req.created_at.strftime('%Y-%m-%d') }}</td>
+      <td class="text-xs text-slate-500">
+        {% if req.start_date %}{{ req.start_date }} {% if req.end_date %}→ {{ req.end_date }}{% endif %}{% else %}—{% endif %}
+      </td>
+      <td>
+        {% if req.status.value == 'Хүлээгдэж байна' %}<span class="badge-pending">Хүлээгдэж байна</span>
+        {% elif req.status.value == 'Зөвшөөрсөн' %}<span class="badge-approved">Зөвшөөрсөн</span>
+        {% elif req.status.value == 'Хянагдаж байна' %}<span class="badge-progress">Хянагдаж байна</span>
+        {% else %}<span class="badge-rejected">Татгалзсан</span>{% endif %}
+        {% if req.review_note %}<div class="text-xs text-slate-400 mt-0.5">{{ req.review_note[:30] }}</div>{% endif %}
+      </td>
+      <td>
+        {% if req.status.value == 'Хүлээгдэж байна' %}
+        <div class="flex gap-1 flex-wrap">
+          <button onclick="openModal('progress-{{ req.id }}')" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200">🔄 Хянаж байна</button>
+          <button onclick="openModal('approve-{{ req.id }}')" class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200">✅ Зөвшөөрөх</button>
+          <button onclick="openModal('reject-{{ req.id }}')" class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200">❌ Татгалзах</button>
+        </div>
+        {% elif req.status.value == 'Хянагдаж байна' %}
+        <div class="flex gap-1">
+          <button onclick="openModal('approve-{{ req.id }}')" class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200">✅ Зөвшөөрөх</button>
+          <button onclick="openModal('reject-{{ req.id }}')" class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200">❌ Татгалзах</button>
+        </div>
+        {% else %}
+        <span class="text-slate-400 text-xs">{{ req.reviewed_at.strftime('%m/%d %H:%M') if req.reviewed_at else '' }}</span>
+        {% endif %}
+        <!-- Progress modal -->
+        <div id="progress-{{ req.id }}" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div class="bg-white rounded-2xl p-6 w-80 shadow-2xl">
+            <h3 class="font-bold mb-3">🔄 Хянаж байна гэж тэмдэглэх</h3>
+            <form method="post" action="/requests/{{ req.id }}/progress"><button type="submit" class="btn-primary w-full mb-2">Тэмдэглэх</button></form>
+            <button onclick="closeModal('progress-{{ req.id }}')" class="btn-secondary w-full">Цуцлах</button>
+          </div>
+        </div>
+        <!-- Approve modal -->
+        <div id="approve-{{ req.id }}" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div class="bg-white rounded-2xl p-6 w-96 shadow-2xl">
+            <h3 class="font-bold mb-3">✅ Хүсэлт зөвшөөрөх</h3>
+            <p class="text-sm text-slate-600 mb-3">{{ req.employee.last_name }}: {{ req.title[:50] }}</p>
+            <form method="post" action="/requests/{{ req.id }}/approve">
+              <textarea name="review_note" rows="2" class="input-field mb-3" placeholder="Тайлбар (заавал биш)"></textarea>
+              <div class="flex gap-2"><button type="submit" class="btn-primary">✅ Зөвшөөрөх</button><button type="button" onclick="closeModal('approve-{{ req.id }}')" class="btn-secondary">Цуцлах</button></div>
+            </form>
+          </div>
+        </div>
+        <!-- Reject modal -->
+        <div id="reject-{{ req.id }}" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div class="bg-white rounded-2xl p-6 w-96 shadow-2xl">
+            <h3 class="font-bold mb-3">❌ Хүсэлт татгалзах</h3>
+            <p class="text-sm text-slate-600 mb-3">{{ req.employee.last_name }}: {{ req.title[:50] }}</p>
+            <form method="post" action="/requests/{{ req.id }}/reject">
+              <textarea name="review_note" rows="2" class="input-field mb-3" placeholder="Татгалзах шалтгаан..." required></textarea>
+              <div class="flex gap-2"><button type="submit" class="btn-danger">❌ Татгалзах</button><button type="button" onclick="closeModal('reject-{{ req.id }}')" class="btn-secondary">Цуцлах</button></div>
+            </form>
+          </div>
+        </div>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-center text-slate-400 py-8">Хүсэлт байхгүй</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<!-- Ажилтны харагдах байдал -->
+<div class="card">
+  <table>
+    <thead><tr><th>Төрөл</th><th>Сэдэв</th><th>Илгээсэн</th><th>Хугацаа</th><th>Төлөв</th><th>Тайлбар</th></tr></thead>
+    <tbody>
+    {% for req in reqs %}
+    <tr>
+      <td><span class="text-xs bg-slate-100 px-2 py-0.5 rounded">{{ req.request_type.value }}</span></td>
+      <td><div class="font-medium text-sm">{{ req.title }}</div></td>
+      <td class="text-xs text-slate-500">{{ req.created_at.strftime('%Y-%m-%d') }}</td>
+      <td class="text-xs text-slate-500">{% if req.start_date %}{{ req.start_date }}{% if req.end_date %} → {{ req.end_date }}{% endif %}{% else %}—{% endif %}</td>
+      <td>
+        {% if req.status.value == 'Хүлээгдэж байна' %}<span class="badge-pending">🕐 Хүлээгдэж байна</span>
+        {% elif req.status.value == 'Зөвшөөрсөн' %}<span class="badge-approved">✅ Зөвшөөрсөн</span>
+        {% elif req.status.value == 'Хянагдаж байна' %}<span class="badge-progress">🔄 Хянагдаж байна</span>
+        {% else %}<span class="badge-rejected">❌ Татгалзсан</span>{% endif %}
+      </td>
+      <td class="text-xs text-slate-500">{{ req.review_note or '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center text-slate-400 py-8">Хүсэлт байхгүй байна.<br><a href="/requests/new" class="text-teal-600 hover:underline">Хүсэлт илгээх →</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<script>
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+window.onclick=function(e){if(e.target.classList.contains('fixed'))e.target.classList.add('hidden');}
+</script>
+{% endblock %}

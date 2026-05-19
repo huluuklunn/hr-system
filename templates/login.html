@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Нэвтрэх — PSN HR Систем</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-blue-950 flex items-center justify-center p-4">
+<div class="w-full max-w-sm">
+  <div class="text-center mb-8">
+    <div class="flex justify-center mb-4">
+      <img src="/static/img/psn_logo.jpg" alt="PSN" class="h-16 w-16 rounded-2xl shadow-xl object-contain"/>
+    </div>
+    <h1 class="text-white text-xl font-bold tracking-wide">HR Удирдлагын Систем</h1>
+    <p class="text-blue-300 text-sm mt-1">Ажилтны код болон нууц үгээр нэвтэрнэ үү</p>
+  </div>
+  <div class="flex gap-2 mb-4">
+    <button onclick="setRole('employee')" id="tab-employee" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition border-2 border-blue-400 bg-blue-400/20 text-white">👤 Ажилтан</button>
+    <button onclick="setRole('hr')" id="tab-hr" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition border-2 border-transparent text-blue-300 hover:border-blue-400/50 hover:bg-white/5">🏢 HR Админ</button>
+  </div>
+  {% if error %}
+  <div class="bg-red-900/60 border border-red-400 text-red-200 px-4 py-3 rounded-xl mb-4 text-sm">⚠️ {{ error }}</div>
+  {% endif %}
+  <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/15 shadow-2xl">
+    <form method="post" action="/login">
+      <div class="mb-4">
+        <label class="block text-blue-200 text-xs font-semibold uppercase tracking-wider mb-2">Ажилтны код</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-blue-300 text-sm" id="code-icon">👤</span>
+          <input type="text" name="employee_code" id="code-input" placeholder="Жишээ: EMP001"
+            class="w-full bg-white/10 border border-white/20 text-white placeholder-blue-400 rounded-xl pl-9 pr-4 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white/15 transition" required autofocus/>
+        </div>
+      </div>
+      <div class="mb-6">
+        <label class="block text-blue-200 text-xs font-semibold uppercase tracking-wider mb-2">Нууц үг</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-blue-300 text-sm">🔒</span>
+          <input type="password" name="password" id="pw-input" placeholder="••••••••"
+            class="w-full bg-white/10 border border-white/20 text-white placeholder-blue-400 rounded-xl pl-9 pr-12 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white/15 transition" required/>
+          <button type="button" onclick="togglePw()" id="pw-btn"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-blue-300 hover:text-white transition text-base">👁️</button>
+        </div>
+        <label class="flex items-center gap-2 mt-2 cursor-pointer select-none w-fit">
+          <input type="checkbox" id="pw-check" onchange="togglePw()" class="w-3.5 h-3.5 accent-blue-400"/>
+          <span class="text-blue-300 text-xs">Нууц үгийг харах</span>
+        </label>
+      </div>
+      <button type="submit" class="w-full bg-blue-500 hover:bg-blue-400 text-white font-semibold py-3 rounded-xl text-sm transition shadow-lg">Нэвтрэх →</button>
+    </form>
+  </div>
+  <div class="mt-5 bg-white/5 rounded-xl p-4 text-xs text-blue-300 space-y-1.5 border border-white/10">
+    <p class="font-semibold text-blue-200 mb-2">Анхны нэвтрэх эрхүүд:</p>
+    <div class="flex justify-between"><span>HR Админ:</span><span class="font-mono text-blue-100">HR001 / hr1234</span></div>
+    <div class="flex justify-between"><span>Ажилтан:</span><span class="font-mono text-blue-100">EMP001 / emp1234</span></div>
+  </div>
+</div>
+<script>
+let vis=false;
+function togglePw(){
+  vis=!vis;
+  const i=document.getElementById('pw-input');
+  const b=document.getElementById('pw-btn');
+  const c=document.getElementById('pw-check');
+  i.type=vis?'text':'password';
+  b.textContent=vis?'🙈':'👁️';
+  c.checked=vis;
+}
+function setRole(r){
+  const ae=document.getElementById('tab-employee'),ah=document.getElementById('tab-hr');
+  const ic=document.getElementById('code-icon'),inp=document.getElementById('code-input');
+  const ON='flex-1 py-2.5 rounded-xl text-sm font-semibold transition border-2 border-blue-400 bg-blue-400/20 text-white';
+  const OFF='flex-1 py-2.5 rounded-xl text-sm font-semibold transition border-2 border-transparent text-blue-300 hover:border-blue-400/50 hover:bg-white/5';
+  if(r==='hr'){ah.className=ON;ae.className=OFF;ic.textContent='🏢';inp.placeholder='Жишээ: HR001';}
+  else{ae.className=ON;ah.className=OFF;ic.textContent='👤';inp.placeholder='Жишээ: EMP001';}
+}
+</script>
+</body>
+</html>

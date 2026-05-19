@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Загвар засах{% endblock %}
+{% block content %}
+<div class="mb-5"><a href="/templates" class="text-slate-500 text-sm hover:underline">← Буцах</a><h1 class="text-xl font-bold text-slate-800 mt-1">Загвар засах</h1></div>
+<div class="card">
+  <form method="post" action="/templates/{{ tmpl.id }}/edit">
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <div><label class="label">Загварын нэр *</label><input name="name" value="{{ tmpl.name }}" class="input-field" required/></div>
+      <div><label class="label">Баримт бичгийн төрөл</label><select name="doc_type" class="input-field">{% for dt in doc_types %}<option value="{{ dt.value }}" {% if tmpl.doc_type == dt %}selected{% endif %}>{{ dt.value }}</option>{% endfor %}</select></div>
+      <div><label class="label">Хэл</label><select name="language" class="input-field"><option value="mn" {% if tmpl.language == 'mn' %}selected{% endif %}>Монгол</option><option value="en" {% if tmpl.language == 'en' %}selected{% endif %}>Англи</option></select></div>
+      <div><label class="label">Тайлбар</label><input name="description" value="{{ tmpl.description or '' }}" class="input-field"/></div>
+      <div class="col-span-2"><label class="label">Загварын агуулга</label><textarea name="content" rows="16" class="input-field font-mono text-xs">{{ tmpl.content }}</textarea></div>
+    </div>
+    <div class="flex gap-2"><button type="submit" class="btn-primary">💾 Хадгалах</button><a href="/templates" class="btn-secondary">Цуцлах</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}HR Систем{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:9px 16px;color:#94a3b8;font-size:13.5px;border-left:3px solid transparent;transition:all 0.15s;text-decoration:none;margin:1px 6px;border-radius:0 6px 6px 0}
+.sidebar-link:hover{background:rgba(255,255,255,0.06);color:#e2e8f0}
+.sidebar-link.active{background:rgba(13,148,136,0.2);border-left:3px solid #0d9488;color:#5eead4;font-weight:500}
+.sidebar-section{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#475569;padding:16px 16px 4px}
+.card{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:20px 24px}
+.btn-primary{background:#0d9488;color:white;padding:8px 18px;border-radius:8px;font-size:13.5px;font-weight:500;border:none;cursor:pointer;transition:background 0.15s;text-decoration:none;display:inline-block}
+.btn-primary:hover{background:#0f766e}
+.btn-secondary{background:white;color:#374151;padding:8px 16px;border-radius:8px;font-size:13.5px;font-weight:500;border:1px solid #d1d5db;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-secondary:hover{background:#f9fafb}
+.btn-danger{background:#ef4444;color:white;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;border:none;cursor:pointer}
+.input-field{width:100%;padding:8px 11px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13.5px;color:#1e293b;outline:none;transition:border-color 0.15s}
+.input-field:focus{border-color:#0d9488}
+.label{display:block;font-size:11.5px;font-weight:600;color:#64748b;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.3px}
+.badge-pending{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-approved{background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-rejected{background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-progress{background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-hr{background:#ede9fe;color:#5b21b6;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-emp{background:#e0f2fe;color:#0c4a6e;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.flash-error{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:10px 16px;border-radius:8px;margin-bottom:16px;font-size:13.5px}
+.flash-success{background:#f0fdf4;border:1px solid #86efac;color:#166534;padding:10px 16px;border-radius:8px;margin-bottom:16px;font-size:13.5px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 12px;font-size:11.5px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.3px;border-bottom:2px solid #e2e8f0}
+td{padding:11px 12px;font-size:13.5px;color:#1e293b;border-bottom:1px solid #f1f5f9}
+tr:hover td{background:#f8fafc}
+.badge-status-active{background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-status-maternity{background:#fce7f3;color:#9d174d;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-status-leave{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-status-contract{background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-status-resigned{background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+</style>
+</head>
+<body class="bg-slate-50 flex min-h-screen">
+<aside class="w-56 bg-slate-900 flex flex-col flex-shrink-0 fixed h-full z-10 overflow-y-auto">
+  <div class="px-4 py-4 border-b border-slate-800 flex items-center gap-3">
+    <img src="/static/img/psn_logo.jpg" alt="PSN" class="w-8 h-8 rounded-lg object-contain flex-shrink-0"/>
+    <div>
+      <div class="text-white font-bold text-sm">PSN HR Систем</div>
+      <div class="text-slate-500 text-xs">{{ user.employee_code if user else '' }}</div>
+    </div>
+  </div>
+  <nav class="flex-1 py-3">
+    {% if user %}
+    <a href="/dashboard" class="sidebar-link {% if request.url.path == '/dashboard' %}active{% endif %}">🏠 Нүүр хуудас</a>
+
+    {% if user.role.value == 'HR_ADMIN' %}
+      <div class="sidebar-section">Ажилтнууд</div>
+      <a href="/employees" class="sidebar-link {% if '/employees' in request.url.path %}active{% endif %}">👥 Бүх ажилтнууд</a>
+      <a href="/employees/new" class="sidebar-link">➕ Ажилтан нэмэх</a>
+      <a href="/employees/reset-password" class="sidebar-link {% if 'reset-password' in request.url.path %}active{% endif %}">🔑 Нууц үг шинэчлэх</a>
+      <div class="sidebar-section">Хүсэлтүүд</div>
+      <a href="/requests" class="sidebar-link {% if '/requests' in request.url.path %}active{% endif %}">📬 Бүх хүсэлтүүд</a>
+      <a href="/leave" class="sidebar-link {% if request.url.path == '/leave' %}active{% endif %}">🏖️ Амралтын хүсэлт</a>
+      <div class="sidebar-section">Баримт бичиг</div>
+      <a href="/documents/salary-cert" class="sidebar-link {% if 'salary-cert' in request.url.path %}active{% endif %}">📄 Цалингийн тодорхойлолт</a>
+      <a href="/documents/jd" class="sidebar-link {% if '/jd' in request.url.path %}active{% endif %}">📋 Ажлын тодорхойлолт</a>
+      <a href="/documents/letters" class="sidebar-link {% if 'letters' in request.url.path %}active{% endif %}">📝 Тушаал / Бичиг</a>
+      <a href="/documents/archive" class="sidebar-link {% if 'archive' in request.url.path %}active{% endif %}">🗂️ Архив</a>
+      <a href="/templates" class="sidebar-link {% if '/templates' in request.url.path %}active{% endif %}">⚙️ Загвар удирдах</a>
+      <div class="sidebar-section">Журам</div>
+      <a href="/policy" class="sidebar-link {% if '/policy' in request.url.path %}active{% endif %}">📚 Журам</a>
+    {% endif %}
+
+    {% if user.role.value == 'EMPLOYEE' %}
+      <div class="sidebar-section">Миний</div>
+      {% if user.employee_id %}<a href="/employees/{{ user.employee_id }}" class="sidebar-link">👤 Миний мэдээлэл</a>{% endif %}
+      <a href="/profile/edit" class="sidebar-link {% if '/profile' in request.url.path %}active{% endif %}">✏️ Профайл засах</a>
+      <div class="sidebar-section">Хүсэлтүүд</div>
+      <a href="/requests/new" class="sidebar-link {% if 'requests/new' in request.url.path %}active{% endif %}">➕ Хүсэлт илгээх</a>
+      <a href="/requests" class="sidebar-link {% if request.url.path == '/requests' %}active{% endif %}">📬 Миний хүсэлтүүд</a>
+      <div class="sidebar-section">Журам</div>
+      <a href="/policy" class="sidebar-link {% if '/policy' in request.url.path %}active{% endif %}">📚 Журам</a>
+    {% endif %}
+
+    <div class="sidebar-section">AI</div>
+    <a href="/chatbot" class="sidebar-link {% if '/chatbot' in request.url.path %}active{% endif %}">🤖 HR Chatbot</a>
+    <a href="/leave/calculator" class="sidebar-link {% if 'calculator' in request.url.path %}active{% endif %}">🧮 Амралт тооцоолуур</a>
+    {% endif %}
+  </nav>
+  {% if user %}
+  <div class="px-4 py-3 border-t border-slate-800">
+    <div class="text-slate-400 text-xs mb-1">
+      {% if user.role.value == 'HR_ADMIN' %}<span class="badge-hr">HR Админ</span>
+      {% else %}<span class="badge-emp">Ажилтан</span>{% endif %}
+    </div>
+    <a href="/logout" class="text-slate-500 hover:text-slate-300 text-xs">← Гарах</a>
+  </div>
+  {% endif %}
+</aside>
+<main class="ml-56 flex-1 min-h-screen">
+  <div class="max-w-6xl mx-auto px-6 py-6">{% block content %}{% endblock %}</div>
+</main>
+</body>
+</html>

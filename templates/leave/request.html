@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Амралтын хүсэлт{% endblock %}
+{% block content %}
+<div class="mb-5"><a href="/leave" class="text-slate-500 text-sm hover:underline">← Буцах</a><h1 class="text-xl font-bold text-slate-800 mt-1">📅 Ээлжийн амралтын хүсэлт</h1></div>
+{% if error %}<div class="flash-error">⚠️ {{ error }}</div>{% endif %}
+<div class="grid grid-cols-3 gap-4">
+  <div class="col-span-2 card">
+    <form method="post" action="/leave/request">
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div><label class="label">Амралтын төрөл *</label><select name="leave_type" class="input-field">{% for lt in leave_types %}<option value="{{ lt.value }}">{{ lt.value }}</option>{% endfor %}</select></div>
+        <div></div>
+        <div><label class="label">Эхлэх огноо *</label><input type="date" name="start_date" class="input-field" id="start-date" onchange="calcDays()" required/></div>
+        <div><label class="label">Дуусах огноо *</label><input type="date" name="end_date" class="input-field" id="end-date" onchange="calcDays()" required/></div>
+        <div class="col-span-2"><div class="bg-teal-50 border border-teal-200 rounded-lg px-4 py-3 text-sm">Нийт: <span id="days-count" class="font-bold text-teal-700 text-lg">0</span> өдөр</div></div>
+        <div class="col-span-2"><label class="label">Шалтгаан / Тайлбар</label><textarea name="reason" rows="3" class="input-field" placeholder="Амралт авах шалтгаанаа товч тайлбарлана уу..."></textarea></div>
+      </div>
+      <button type="submit" class="btn-primary">📤 Хүсэлт илгээх</button>
+    </form>
+  </div>
+  {% if leave_info %}
+  <div>
+    <div class="card mb-4">
+      <h3 class="font-semibold text-slate-700 mb-3 text-sm uppercase">Миний амралтын мэдээлэл</h3>
+      <div class="space-y-3">
+        <div class="flex justify-between text-sm"><span class="text-slate-500">Ажилласан жил</span><span class="font-semibold">{{ leave_info.years }} жил</span></div>
+        <div class="flex justify-between text-sm border-t pt-3"><span class="text-slate-500">Үндсэн амралт</span><span class="font-semibold">{{ leave_info.base }} өдөр</span></div>
+        <div class="flex justify-between text-sm"><span class="text-slate-500">Нэмэлт амралт</span><span class="font-semibold text-teal-600">+{{ leave_info.extra }} өдөр</span></div>
+        <div class="flex justify-between text-sm border-t pt-3"><span class="text-slate-500">Нийт эрх</span><span class="font-bold text-lg">{{ leave_info.total }} өдөр</span></div>
+        <div class="flex justify-between text-sm"><span class="text-slate-500">Авсан</span><span class="font-semibold text-amber-600">{{ leave_info.used }} өдөр</span></div>
+        <div class="flex justify-between text-sm border-t pt-3"><span class="text-slate-500">Үлдсэн</span><span class="font-bold text-lg {% if leave_info.remaining > 0 %}text-teal-600{% else %}text-red-500{% endif %}">{{ leave_info.remaining }} өдөр</span></div>
+      </div>
+    </div>
+    <div class="card bg-amber-50 border-amber-200 text-xs text-amber-800"><p class="font-semibold mb-1">Хуулийн үндэслэл</p><p>Хөдөлмөрийн тухай хуулийн 79-р зүйлийн дагуу тооцсон.</p></div>
+  </div>
+  {% endif %}
+</div>
+<script>function calcDays(){const s=document.getElementById('start-date').value,e=document.getElementById('end-date').value;if(s&&e){const d=(new Date(e)-new Date(s))/(1000*60*60*24)+1;document.getElementById('days-count').textContent=Math.max(0,d);}}</script>
+{% endblock %}

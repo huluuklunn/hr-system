@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Амралтын тооцоолуур{% endblock %}
+{% block content %}
+<div class="mb-5"><h1 class="text-xl font-bold text-slate-800">🧮 Ээлжийн амралтын тооцоолуур</h1><p class="text-slate-500 text-sm">Хөдөлмөрийн тухай хуулийн 79-р зүйлийн дагуу</p></div>
+<div class="grid grid-cols-2 gap-4">
+  <div class="card">
+    <h3 class="font-semibold text-slate-700 mb-4 text-sm uppercase">Мэдээлэл оруулах</h3>
+    <div class="mb-4"><label class="label">Ажилд орсон огноо</label><input type="date" id="hire-date" class="input-field" onchange="calculate()"/></div>
+    <div class="mb-4"><label class="label">Энэ жил авсан амралт (өдөр)</label><input type="number" id="used-days" value="0" min="0" class="input-field" oninput="calculate()"/></div>
+  </div>
+  <div class="card" id="result-card" style="display:none">
+    <h3 class="font-semibold text-slate-700 mb-4 text-sm uppercase">Тооцооллын үр дүн</h3>
+    <div class="space-y-3" id="result-content"></div>
+  </div>
+</div>
+<div class="card mt-4">
+  <h3 class="font-semibold text-slate-700 mb-4 text-sm uppercase">Амралтын хүснэгт</h3>
+  <table><thead><tr><th>Ажилласан жил</th><th>Үндсэн амралт</th><th>Нэмэлт амралт</th><th>Нийт</th></tr></thead>
+  <tbody>
+    <tr><td>0 – 5 жил</td><td>15 өдөр</td><td>—</td><td class="font-semibold text-teal-700">15 өдөр</td></tr>
+    <tr><td>5 – 10 жил</td><td>15 өдөр</td><td>+3 өдөр</td><td class="font-semibold text-teal-700">18 өдөр</td></tr>
+    <tr><td>10 – 15 жил</td><td>15 өдөр</td><td>+6 өдөр</td><td class="font-semibold text-teal-700">21 өдөр</td></tr>
+    <tr><td>15 – 20 жил</td><td>15 өдөр</td><td>+9 өдөр</td><td class="font-semibold text-teal-700">24 өдөр</td></tr>
+    <tr><td>20+ жил</td><td>15 өдөр</td><td>+12 өдөр</td><td class="font-semibold text-teal-700">27 өдөр</td></tr>
+  </tbody></table>
+  <p class="text-xs text-slate-400 mt-3">Хөдөлмөрийн тухай хуулийн 79-р зүйл. 6 сарын дараа эрх үүснэ.</p>
+</div>
+<script>
+function calculate(){
+  const h=document.getElementById('hire-date').value;const used=parseInt(document.getElementById('used-days').value)||0;
+  if(!h)return;
+  const hire=new Date(h),today=new Date();
+  const years=Math.floor((today-hire)/(1000*60*60*24*365.25));
+  const base=15;const extra=years>=20?12:years>=15?9:years>=10?6:years>=5?3:0;
+  const total=base+extra;const remaining=Math.max(0,total-used);
+  const items=[{label:'Ажилласан жил',value:years+' жил',color:'text-slate-800'},{label:'Үндсэн амралт',value:base+' өдөр',color:'text-blue-600'},{label:'Нэмэлт амралт',value:'+'+extra+' өдөр',color:'text-purple-600'},{label:'Нийт амралтын эрх',value:total+' өдөр',color:'text-teal-700 text-xl font-bold'},{label:'Авсан амралт',value:used+' өдөр',color:'text-amber-600'},{label:'Үлдсэн амралт',value:remaining+' өдөр',color:(remaining>0?'text-teal-600':'text-red-500')+' text-xl font-bold'}];
+  document.getElementById('result-content').innerHTML=items.map(i=>`<div class="flex justify-between items-center py-2 border-b border-slate-50 last:border-0"><span class="text-slate-500 text-sm">${i.label}</span><span class="${i.color}">${i.value}</span></div>`).join('');
+  document.getElementById('result-card').style.display='block';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Тушаал / Бичиг{% endblock %}
+{% block content %}
+<div class="mb-5"><h1 class="text-xl font-bold text-slate-800">📝 Тушаал / Албан бичиг</h1></div>
+<div class="grid grid-cols-3 gap-4">
+  <div class="col-span-2 card">
+    <form method="post" action="/documents/letters/generate">
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div><label class="label">Тушаалын төрөл *</label><select name="doc_type" class="input-field">{% for t in order_types %}<option value="{{ t.value }}">{{ t.value }}</option>{% endfor %}</select></div>
+        <div><label class="label">Тушаалын дугаар</label><input name="doc_number" placeholder="T-2025-045" class="input-field"/></div>
+        <div><label class="label">Ажилтан (холбоотой бол)</label><select name="employee_id" class="input-field"><option value="0">Сонгох...</option>{% for emp in employees %}<option value="{{ emp.id }}">{{ emp.last_name }} {{ emp.first_name }} — {{ emp.position }}</option>{% endfor %}</select></div>
+        <div><label class="label">Загвар</label><select name="template_id" class="input-field"><option value="0">Стандарт загвар</option>{% for t in templates %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></div>
+        <div class="col-span-2"><label class="label">Сэдэв *</label><input name="subject" placeholder="Тушаалын гарчиг/сэдэв" class="input-field" required/></div>
+        <div class="col-span-2"><label class="label">Үндсэн агуулга</label><textarea name="content_text" rows="6" class="input-field" placeholder="Тушаалын дэлгэрэнгүй агуулга..."></textarea></div>
+        <div><label class="label">Захирлын нэр</label><input name="director_name" placeholder="Г.Ганбаатар" class="input-field"/></div>
+        <div><label class="label">Захирлын албан тушаал</label><input name="director_position" placeholder="Ерөнхий захирал" class="input-field"/></div>
+        <div class="col-span-2"><label class="label">Байгууллагын нэр</label><input name="company_name" placeholder="ТВ Компани ХХК" class="input-field"/></div>
+      </div>
+      <button type="submit" class="btn-primary">📝 Тушаал үүсгэх</button>
+    </form>
+  </div>
+  <div>
+    <div class="card mb-4"><h3 class="font-semibold text-slate-700 mb-3 text-xs uppercase">Тушаалын төрлүүд</h3><div class="space-y-1">{% for t in order_types %}<div class="text-xs text-slate-600 py-1 border-b border-slate-50">📌 {{ t.value }}</div>{% endfor %}</div></div>
+    <div class="card"><h3 class="font-semibold text-slate-700 mb-3 text-xs uppercase">Сүүлийн тушаалууд</h3>{% for doc in recent %}<div class="py-2 border-b border-slate-50 last:border-0"><a href="/documents/preview/{{ doc.id }}" class="text-sm text-teal-600 hover:underline block">{{ doc.title[:35] }}...</a><div class="text-xs text-slate-400">{{ doc.doc_type.value }} · {{ doc.created_at.strftime('%m/%d') }}</div></div>{% else %}<p class="text-slate-400 text-sm">Байхгүй</p>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

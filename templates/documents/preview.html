@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Баримт бичиг харах{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-5">
+  <div><a href="javascript:history.back()" class="text-slate-500 text-sm hover:underline">← Буцах</a><h1 class="text-xl font-bold text-slate-800 mt-1">{{ gdoc.title }}</h1><p class="text-slate-500 text-sm">{{ gdoc.doc_type.value }} · {{ gdoc.created_at.strftime('%Y-%m-%d %H:%M') }}</p></div>
+  <div class="flex gap-2"><a href="/documents/download/{{ gdoc.id }}" class="btn-primary">⬇️ Word татах</a></div>
+</div>
+<div class="grid grid-cols-3 gap-4">
+  <div class="col-span-2 card">
+    <div class="flex justify-between items-center mb-4"><h3 class="font-semibold text-slate-700 text-sm uppercase">Агуулга</h3><button onclick="copyContent()" class="btn-secondary text-xs py-1.5 px-3">📋 Хуулах</button></div>
+    <div id="doc-content" class="min-h-96 bg-white border border-slate-200 rounded-lg p-6 text-sm leading-relaxed" style="font-family:'Times New Roman',serif;white-space:pre-wrap;font-size:14px;line-height:2">{{ gdoc.content }}</div>
+    <p class="text-xs text-slate-400 mt-2">💡 "Word татах" товч дарж файлыг татаад Microsoft Word дээр засварлана уу.</p>
+  </div>
+  <div>
+    <div class="card mb-4">
+      <h3 class="font-semibold text-slate-700 mb-3 text-sm uppercase">Мэдээлэл</h3>
+      <div class="space-y-2 text-sm">
+        <div><span class="text-slate-500 text-xs">Төрөл</span><div class="font-medium">{{ gdoc.doc_type.value }}</div></div>
+        {% if gdoc.doc_number %}<div><span class="text-slate-500 text-xs">Дугаар</span><div class="font-medium font-mono">{{ gdoc.doc_number }}</div></div>{% endif %}
+        {% if gdoc.employee %}<div><span class="text-slate-500 text-xs">Ажилтан</span><div class="font-medium">{{ gdoc.employee.last_name }} {{ gdoc.employee.first_name }}</div></div>{% endif %}
+        <div><span class="text-slate-500 text-xs">Үүсгэсэн</span><div class="font-medium">{{ gdoc.created_at.strftime('%Y-%m-%d %H:%M') }}</div></div>
+      </div>
+    </div>
+    <div class="card bg-teal-50 border-teal-200">
+      <h3 class="font-semibold text-teal-800 mb-2 text-sm">Word файл татах</h3>
+      <p class="text-xs text-teal-700 mb-3">Word файлыг татаад Microsoft Word дээр нэмэлт засвар хийх боломжтой.</p>
+      <a href="/documents/download/{{ gdoc.id }}" class="btn-primary text-xs block text-center">⬇️ .docx татах</a>
+    </div>
+  </div>
+</div>
+<script>function copyContent(){const t=document.getElementById('doc-content').innerText;navigator.clipboard.writeText(t).then(()=>{const b=event.target;b.textContent='✅ Хуулагдлаа';setTimeout(()=>b.textContent='📋 Хуулах',2000);});}</script>
+{% endblock %}

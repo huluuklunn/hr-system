@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Загвар удирдах{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-5">
+  <div><h1 class="text-xl font-bold text-slate-800">⚙️ Баримт бичгийн загварууд</h1><p class="text-slate-500 text-sm">Байгууллагын ашиглаж буй загваруудыг энд оруулна</p></div>
+  <button onclick="document.getElementById('add-modal').classList.remove('hidden')" class="btn-primary">+ Загвар нэмэх</button>
+</div>
+<div class="card mb-4 bg-blue-50 border-blue-200">
+  <h3 class="font-semibold text-blue-800 text-sm mb-2">Placeholder жагсаалт</h3>
+  <div class="grid grid-cols-3 gap-2 text-xs text-blue-700 font-mono">
+    <span>&#123;&#123;employee_fullname&#125;&#125;</span><span>&#123;&#123;position&#125;&#125;</span><span>&#123;&#123;department&#125;&#125;</span>
+    <span>&#123;&#123;salary&#125;&#125;</span><span>&#123;&#123;hire_date&#125;&#125;</span><span>&#123;&#123;today&#125;&#125;</span>
+    <span>&#123;&#123;doc_number&#125;&#125;</span><span>&#123;&#123;purpose&#125;&#125;</span><span>&#123;&#123;company_name&#125;&#125;</span>
+    <span>&#123;&#123;issuer_name&#125;&#125;</span><span>&#123;&#123;director_name&#125;&#125;</span><span>&#123;&#123;start_date&#125;&#125;</span>
+  </div>
+</div>
+<div class="card">
+  {% if tmpl_list %}
+  <table><thead><tr><th>Нэр</th><th>Төрөл</th><th>Хэл</th><th>Тайлбар</th><th>Үйлдэл</th></tr></thead>
+  <tbody>{% for t in tmpl_list %}<tr>
+    <td class="font-medium">{{ t.name }}</td>
+    <td><span class="text-xs bg-slate-100 px-2 py-0.5 rounded">{{ t.doc_type.value }}</span></td>
+    <td>{{ 'Монгол' if t.language == 'mn' else 'Англи' }}</td>
+    <td class="text-slate-500 text-xs">{{ t.description[:50] if t.description else '—' }}</td>
+    <td><a href="/templates/{{ t.id }}/edit" class="text-blue-600 text-sm hover:underline mr-3">Засах</a><form method="post" action="/templates/{{ t.id }}/delete" class="inline" onsubmit="return confirm('Устгах уу?')"><button type="submit" class="text-red-500 text-sm hover:underline">Устгах</button></form></td>
+  </tr>{% endfor %}</tbody></table>
+  {% else %}<div class="text-center py-12"><div class="text-4xl mb-3">📄</div><p class="text-slate-500 text-sm">Загвар байхгүй байна</p></div>{% endif %}
+</div>
+<div id="add-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-screen overflow-y-auto shadow-2xl">
+    <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-slate-800">Шинэ загвар нэмэх</h3><button onclick="document.getElementById('add-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl">✕</button></div>
+    <form method="post" action="/templates/new">
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="label">Загварын нэр *</label><input name="name" class="input-field" required/></div>
+        <div><label class="label">Баримт бичгийн төрөл *</label><select name="doc_type" class="input-field">{% for dt in doc_types %}<option value="{{ dt.value }}">{{ dt.value }}</option>{% endfor %}</select></div>
+        <div><label class="label">Хэл</label><select name="language" class="input-field"><option value="mn">Монгол</option><option value="en">Англи</option></select></div>
+        <div><label class="label">Тайлбар</label><input name="description" class="input-field"/></div>
+      </div>
+      <div class="mb-3"><label class="label">Загварын агуулга * (&#123;&#123;placeholder&#125;&#125; ашиглана)</label><textarea name="content" rows="12" class="input-field font-mono text-xs" required></textarea></div>
+      <div class="flex gap-2"><button type="submit" class="btn-primary">Хадгалах</button><button type="button" onclick="document.getElementById('add-modal').classList.add('hidden')" class="btn-secondary">Цуцлах</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

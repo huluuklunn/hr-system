@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Ээлжийн амралт{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-5">
+  <h1 class="text-xl font-bold text-slate-800">🏖️ Ээлжийн амралтын хүсэлтүүд</h1>
+  <div class="flex gap-2">
+    {% if user.role.value == 'EMPLOYEE' %}<a href="/leave/request" class="btn-primary">+ Хүсэлт илгээх</a>{% endif %}
+    <a href="/leave/calculator" class="btn-secondary">🧮 Тооцоолуур</a>
+  </div>
+</div>
+{% if user.role.value == 'HR_ADMIN' %}
+<div class="card mb-4"><form method="get" class="flex gap-3"><select name="status_filter" class="input-field w-48"><option value="">Бүх төлөв</option>{% for s in leave_statuses %}<option value="{{ s.value }}" {% if status_filter == s.value %}selected{% endif %}>{{ s.value }}</option>{% endfor %}</select><button type="submit" class="btn-primary">Шүүх</button><a href="/leave" class="btn-secondary">Бүгдийг харах</a></form></div>
+{% endif %}
+<div class="card">
+  <table><thead><tr>{% if user.role.value == 'HR_ADMIN' %}<th>Ажилтан</th>{% endif %}<th>Төрөл</th><th>Эхлэх огноо</th><th>Дуусах огноо</th><th>Өдөр</th><th>Шалтгаан</th><th>Төлөв</th>{% if user.role.value == 'HR_ADMIN' %}<th>Үйлдэл</th>{% endif %}</tr></thead>
+  <tbody>{% for lr in requests %}<tr>
+    {% if user.role.value == 'HR_ADMIN' %}<td class="font-medium">{{ lr.employee.last_name }} {{ lr.employee.first_name }}</td>{% endif %}
+    <td>{{ lr.leave_type.value }}</td><td>{{ lr.start_date }}</td><td>{{ lr.end_date }}</td><td class="font-medium">{{ lr.days }}</td>
+    <td class="text-slate-500 text-xs">{{ lr.reason[:40] if lr.reason else '—' }}</td>
+    <td>{% if lr.status.value == 'Хүлээгдэж байна' %}<span class="badge-pending">Хүлээгдэж байна</span>{% elif lr.status.value == 'Зөвшөөрсөн' %}<span class="badge-approved">Зөвшөөрсөн</span>{% else %}<span class="badge-rejected">Татгалзсан</span>{% endif %}</td>
+    {% if user.role.value == 'HR_ADMIN' %}<td>{% if lr.status.value == 'Хүлээгдэж байна' %}<button onclick="approveLeave({{ lr.id }})" class="text-green-600 text-sm hover:underline mr-2">✅ Зөвшөөрөх</button><button onclick="rejectLeave({{ lr.id }})" class="text-red-500 text-sm hover:underline">❌ Татгалзах</button>{% else %}<span class="text-slate-400 text-xs">{{ lr.reviewed_at.strftime('%Y-%m-%d') if lr.reviewed_at else '' }}</span>{% endif %}</td>{% endif %}
+  </tr>{% else %}<tr><td colspan="8" class="text-center text-slate-400 py-8">Хүсэлт байхгүй</td></tr>{% endfor %}</tbody></table>
+</div>
+<div id="approve-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50"><div class="bg-white rounded-2xl p-6 w-96 shadow-2xl"><h3 class="font-bold text-slate-800 mb-4">Хүсэлт зөвшөөрөх</h3><form id="approve-form" method="post"><div class="mb-4"><label class="label">Тайлбар (заавал биш)</label><textarea name="review_note" rows="3" class="input-field"></textarea></div><div class="flex gap-2"><button type="submit" class="btn-primary">✅ Зөвшөөрөх</button><button type="button" onclick="document.getElementById('approve-modal').classList.add('hidden')" class="btn-secondary">Цуцлах</button></div></form></div></div>
+<div id="reject-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50"><div class="bg-white rounded-2xl p-6 w-96 shadow-2xl"><h3 class="font-bold text-slate-800 mb-4">Хүсэлт татгалзах</h3><form id="reject-form" method="post"><div class="mb-4"><label class="label">Татгалзах шалтгаан *</label><textarea name="review_note" rows="3" class="input-field" required></textarea></div><div class="flex gap-2"><button type="submit" class="btn-danger">❌ Татгалзах</button><button type="button" onclick="document.getElementById('reject-modal').classList.add('hidden')" class="btn-secondary">Цуцлах</button></div></form></div></div>
+<script>
+function approveLeave(id){document.getElementById('approve-form').action='/leave/'+id+'/approve';document.getElementById('approve-modal').classList.remove('hidden');}
+function rejectLeave(id){document.getElementById('reject-form').action='/leave/'+id+'/reject';document.getElementById('reject-modal').classList.remove('hidden');}
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}HR Chatbot{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-5">
+  <div>
+    <h1 class="text-xl font-bold text-slate-800">🤖 HR Туслах Chatbot</h1>
+    <p class="text-slate-500 text-sm">
+      {% if has_api %}<span class="inline-flex items-center gap-1.5 text-teal-600 font-medium"><span class="w-2 h-2 bg-teal-500 rounded-full animate-pulse"></span> Claude AI горим идэвхтэй</span>
+      {% else %}<span class="inline-flex items-center gap-1.5 text-amber-600 font-medium"><span class="w-2 h-2 bg-amber-500 rounded-full"></span> Суурь горим (API key нэмэхэд AI асна)</span>{% endif %}
+      &nbsp;·&nbsp; Шунхлай ХХК-ийн дотоод журам + Хөдөлмөрийн хуульд суурилсан
+    </p>
+  </div>
+  <form method="post" action="/chatbot/clear" onsubmit="return confirm('Чатын түүхийг устгах уу?')"><button type="submit" class="btn-secondary text-sm">🗑️ Цэвэрлэх</button></form>
+</div>
+<div class="grid grid-cols-4 gap-4">
+  <div class="col-span-3">
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col shadow-sm" style="height:600px">
+      <div class="bg-gradient-to-r from-slate-800 to-teal-800 px-5 py-3 flex items-center gap-3">
+        <div class="w-9 h-9 bg-teal-400 rounded-full flex items-center justify-center text-lg">🤖</div>
+        <div><div class="text-white font-semibold text-sm">HR Туслах</div><div class="text-teal-300 text-xs">Шунхлай ХХК · Дотоод журам + Хөдөлмөрийн хууль</div></div>
+        <div class="ml-auto flex items-center gap-1.5"><span class="w-2 h-2 bg-teal-400 rounded-full animate-pulse"></span><span class="text-teal-300 text-xs">Онлайн</span></div>
+      </div>
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
+        <div class="flex gap-3">
+          <div class="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div>
+          <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 max-w-lg shadow-sm text-sm text-slate-700 border border-slate-100">
+            {% if employee %}Сайн байна уу, <strong>{{ employee.last_name }} {{ employee.first_name }}</strong>! 👋{% else %}Сайн байна уу! 👋{% endif %}<br><br>
+            Дараах сэдвүүдээр тусалж чадна:<br>
+            📅 Ээлжийн амралт, чөлөо<br>💰 Цалин, НДШ, татвар<br>⚖️ Ажилтны эрх, үүрэг<br>⚠️ Сахилгын дүрэм журам<br>🚪 Ажилд орох, гарах журам<br><br>
+            <em class="text-xs text-slate-500">Хичнээн сар/жил ажилласан, цалингаа хэлвэл нарийн тооцоолол гарна!</em>
+          </div>
+        </div>
+        {% for msg in history %}
+        <div class="flex gap-3 justify-end"><div class="bg-teal-500 text-white rounded-2xl rounded-tr-sm px-4 py-3 max-w-lg text-sm shadow-sm">{{ msg.message }}</div><div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-sm flex-shrink-0">👤</div></div>
+        {% if msg.response %}<div class="flex gap-3"><div class="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div><div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 max-w-lg shadow-sm text-sm text-slate-700 border border-slate-100" style="white-space:pre-wrap">{{ msg.response }}</div></div>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="border-t border-slate-200 p-3 bg-white flex gap-2">
+        <input id="chat-input" type="text" placeholder="Асуултаа бичнэ үү... (жишээ: Би 4 сар ажилласан, амралт авч болох уу?)" class="input-field flex-1 text-sm" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"/>
+        <button onclick="sendMessage()" id="send-btn" class="btn-primary whitespace-nowrap">Илгээх ➤</button>
+      </div>
+    </div>
+  </div>
+  <div class="space-y-4">
+    <div class="card"><h3 class="font-semibold text-slate-700 mb-3 text-xs uppercase tracking-wide">⚡ Нийтлэг асуултууд</h3>
+      <div class="space-y-1.5">{% for q in quick_questions %}<button onclick="quickAsk('{{ q }}')" class="w-full text-left text-xs text-slate-600 hover:text-teal-700 hover:bg-teal-50 px-3 py-2 rounded-lg transition border border-slate-100 hover:border-teal-200 leading-snug">{{ q }}</button>{% endfor %}</div>
+    </div>
+    <div class="card bg-teal-50 border-teal-100"><h3 class="font-semibold text-teal-800 text-xs mb-2 uppercase">📚 Мэдлэгийн эх сурвалж</h3><div class="space-y-1 text-xs text-teal-700"><div class="flex items-start gap-1.5"><span>📄</span><span>Шунхлай ХХК-ийн Хөдөлмөрийн дотоод журам (Ж-ЗХНГ-01-03, 2022)</span></div><div class="flex items-start gap-1.5"><span>⚖️</span><span>МУ-ын Хөдөлмөрийн тухай хууль (бүрэн заалтууд)</span></div></div></div>
+    <div class="card bg-amber-50 border-amber-100"><h3 class="font-semibold text-amber-800 text-xs mb-2 uppercase">📞 HR холбоо барих</h3><p class="text-xs text-amber-700">Chatbot хариулж чадахгүй нарийн асуудлаар HR газарт хандана уу.</p><a href="/leave/request" class="mt-2 block text-xs text-teal-600 hover:underline">→ Амралтын хүсэлт гаргах</a></div>
+  </div>
+</div>
+<script>
+const chatMessages=document.getElementById('chat-messages');chatMessages.scrollTop=chatMessages.scrollHeight;
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function appendMessage(text,isUser){
+  const div=document.createElement('div');div.className='flex gap-3'+(isUser?' justify-end':'');
+  if(isUser){div.innerHTML=`<div class="bg-teal-500 text-white rounded-2xl rounded-tr-sm px-4 py-3 max-w-lg text-sm shadow-sm">${escapeHtml(text)}</div><div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-sm flex-shrink-0">👤</div>`;}
+  else{div.innerHTML=`<div class="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div><div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 max-w-lg shadow-sm text-sm text-slate-700 border border-slate-100" style="white-space:pre-wrap">${escapeHtml(text)}</div>`;}
+  chatMessages.appendChild(div);chatMessages.scrollTop=chatMessages.scrollHeight;return div;
+}
+async function sendMessage(){
+  const input=document.getElementById('chat-input');const msg=input.value.trim();if(!msg)return;
+  input.value='';appendMessage(msg,true);
+  const btn=document.getElementById('send-btn');btn.disabled=true;btn.textContent='...';
+  const typing=appendMessage('Бодож байна...',false);
+  try{
+    const resp=await fetch('/chatbot/send',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'message='+encodeURIComponent(msg)});
+    const data=await resp.json();
+    typing.querySelector('div:last-child').textContent=data.response||'Алдаа гарлаа';
+  }catch(e){typing.querySelector('div:last-child').textContent='⚠️ Алдаа гарлаа. Дахин оролдоно уу.';}
+  btn.disabled=false;btn.textContent='Илгээх ➤';chatMessages.scrollTop=chatMessages.scrollHeight;
+}
+function quickAsk(q){document.getElementById('chat-input').value=q;sendMessage();}
+</script>
+{% endblock %}

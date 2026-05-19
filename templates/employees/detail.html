@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ emp.last_name }} {{ emp.first_name }}{% endblock %}
+{% block content %}
+<div class="flex justify-between items-start mb-5">
+  <div><a href="/employees" class="text-slate-500 text-sm hover:underline">← Буцах</a><h1 class="text-xl font-bold text-slate-800 mt-1">{{ emp.last_name }} {{ emp.first_name }}</h1><p class="text-slate-500 text-sm">{{ emp.position }}</p></div>
+  {% if user.role.value == 'HR_ADMIN' %}<a href="/employees/{{ emp.id }}/edit" class="btn-primary">✏️ Засах</a>{% endif %}
+</div>
+<div class="grid grid-cols-2 gap-4">
+  <div class="card"><h3 class="font-semibold text-slate-700 mb-4 text-sm uppercase">Хувийн мэдээлэл</h3>
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between py-2 border-b border-slate-50"><span class="text-slate-500">Овог нэр</span><span class="font-medium">{{ emp.last_name }} {{ emp.first_name }}</span></div>
+      <div class="flex justify-between py-2 border-b border-slate-50"><span class="text-slate-500">Регистр</span><span class="font-medium">{{ emp.register_number or '—' }}</span></div>
+      <div class="flex justify-between py-2 border-b border-slate-50"><span class="text-slate-500">Утас</span><span class="font-medium">{{ emp.phone or '—' }}</span></div>
+      <div class="flex justify-between py-2"><span class="text-slate-500">И-мэйл</span><span class="font-medium">{{ emp.email or '—' }}</span></div>
+    </div>
+  </div>
+  <div class="card"><h3 class="font-semibold text-slate-700 mb-4 text-sm uppercase">Ажлын мэдээлэл</h3>
+    <div class="space-y-2 text-sm">
+      <div class="flex justify-between py-2 border-b border-slate-50"><span class="text-slate-500">Хэлтэс</span><span class="font-medium">{{ emp.department.name if emp.department else '—' }}</span></div>
+      <div class="flex justify-between py-2 border-b border-slate-50"><span class="text-slate-500">Ажилд орсон</span><span class="font-medium">{{ emp.hire_date.strftime('%Y-%m-%d') if emp.hire_date else '—' }}</span></div>
+      <div class="flex justify-between py-2 border-b border-slate-50"><span class="text-slate-500">Гэрээний төрөл</span><span class="font-medium">{{ emp.contract_type.value }}</span></div>
+      <div class="flex justify-between py-2 border-b border-slate-50"><span class="text-slate-500">Төлөв</span><span>{% if emp.status.value == 'Ажиллаж байгаа' %}<span class="badge-approved">Ажиллаж байгаа</span>{% elif emp.status.value == 'Ажиллахаа больсон' %}<span class="badge-rejected">Гарсан</span>{% else %}<span class="badge-pending">Чөлөөтэй</span>{% endif %}</span></div>
+      {% if user.role.value in ['HR_ADMIN', 'ACCOUNTANT'] %}<div class="flex justify-between py-2"><span class="text-slate-500">Үндсэн цалин</span><span class="font-semibold text-teal-700">{{ "{:,.0f}".format(emp.base_salary) if emp.base_salary else '—' }} ₮</span></div>{% endif %}
+    </div>
+  </div>
+  {% if user.role.value == 'HR_ADMIN' %}<div class="card"><h3 class="font-semibold text-slate-700 mb-4 text-sm uppercase">Үйлдлүүд</h3>
+    <div class="space-y-2"><a href="/documents/salary-cert" class="block text-sm text-teal-600 hover:underline py-1">📄 Цалингийн тодорхойлолт үүсгэх</a><a href="/leave" class="block text-sm text-teal-600 hover:underline py-1">🏖️ Амралтын хүсэлтүүд харах</a></div>
+  </div>{% endif %}
+</div>
+{% endblock %}
